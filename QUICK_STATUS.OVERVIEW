@@ -1,0 +1,34 @@
+COH1 × Mistral AI Mod - Quick Status Overview
+===============================================
+
+Project Completion: ~60%
+
+PHASES:
+  ✅ Phase 0: IPC Spike - 100% complete (158+ tests, <200ms latency)
+  ✅ Phase 1: Read-only Intelligence - 100% complete (154+ tests)
+  ✅ Phase 2: Reflex Layer - 100% complete (416+ tests, 4 milestones)
+  ⚠️ Phase 3: Strategist Integration - implementation 100%, tests at 9% (9/97)
+  ❌ Phase 4: Evaluation & Tuning - 0% complete (63 tests remaining)
+  ❌ Phase 5: Polish & Release - 0% complete (29 tests remaining)
+
+CORE MODULES (Phase 3 - all implemented):
+  - python/mistral_client.py       (868 lines) - API client, JSON mode
+  - python/prompts.py              (1122 lines) - CoH1 domain knowledge prompts
+  - python/orchestrator/strategist.py (970 lines) - Strategic cycle integration
+  - python/config.py               - Strategist configuration
+  - python/orchestrator/main.py    - Integrated orchestrator
+  - tests/test_phase3_mistral.py   (9 tests - all passing)
+
+KEY ACHIEVEMENTS:
+  - IPC round-trip: ~1.6ms (target: <200ms)
+  - 416+ reflex layer tests passing with 4 milestones
+  - History manager & rate limiter: 100% with unit+integration tests
+  - Mistral API connection verified with real calls
+  - Full strategic cycle: state → prompt → AI → intent → command → execution
+
+REMAINING WORK:
+  - Phase 3: 88 more unit/integration/performance tests
+  - Phase 4: AI-vs-AI harness, win rate tracking, regression suite
+  - Phase 5: Configuration UI, documentation, release packaging
+
+NEXT IMMEDIATE ACTION: Complete remaining 88 Phase 3 tests

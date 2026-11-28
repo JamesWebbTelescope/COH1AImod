@@ -1,0 +1,41 @@
+CoH1 × Mistral AI Mod - Status Summary
+========================================
+
+Project: Company of Heroes 1 × Mistral AI Mod
+Goal: Replace stock CoH1 skirmish AI macro-decision-making with Mistral model
+
+PROJECT COMPLETION: ~60%
+
+┌─────────────────┬────────────────────┬────────────────────┐
+│ Phase           │ Status             │ Tests              │
+├─────────────────┼────────────────────┼────────────────────┤
+│ Phase 0         │ ✅ 100% Complete    │ 158+ passing        │
+│ Phase 1         │ ✅ 100% Complete    │ 154+ passing        │
+│ Phase 2         │ ✅ 100% Complete    │ 416+ passing        │
+│ Phase 3         │ ✅ impl complete   │ 9/97 (9%)           │
+│ Phase 4         │ ❌ Not Started      │ 63 tests            │
+│ Phase 5         │ ❌ Not Started      │ 29 tests            │
+└─────────────────┴────────────────────┴────────────────────┘
+
+CORE MODULES IMPLEMENTED (Phase 3):
+- python/mistral_client.py       (868 lines) - API client, JSON mode, rate limiting
+- python/prompts.py              (1122 lines) - System prompt engine, CoH1 domain knowledge
+- python/orchestrator/strategist.py (970 lines) - Full strategic cycle integration
+- python/config.py               - Strategist configuration
+- python/orchestrator/main.py    - Integrated orchestrator
+- tests/test_phase3_mistral.py   - 9/9 tests passing
+
+KEY ACHIEVEMENTS:
+- IPC round-trip proven <200ms (~1.6ms measured)
+- 416+ reflex layer tests passing with 4 milestones
+- History manager & rate limiter: 100% with unit+integration tests
+- Mistral API connection verified with real calls
+- Full strategic cycle functional
+
+REMAINING WORK:
+- Phase 3: 88 more unit/integration/performance tests
+- Phase 4: AI-vs-AI test harness, win rate tracking, regression suite
+- Phase 5: Configuration UI, documentation, release packaging
+
+NEXT IMMEDIATE ACTION:
+Implement remaining Phase 3 tests (88 tests) to fully validate strategist integration
