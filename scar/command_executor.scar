@@ -10,11 +10,20 @@
 // and to allow the reflex layer to use the same command execution patterns.
 //
 // Author: Generated via developer skill
-// Version: 1.0.0
+// Version: 0.2.0
 // Date: 2026-10-25
 //
 // Documentation: https://scardoc.coh.fi/
 // ============================================
+
+// ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.COMMAND_EXECUTOR_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.COMMAND_EXECUTOR_SCAR_LOADED = true
 
 // ============================================
 // Configuration
@@ -48,8 +57,16 @@ local pendingCommands = {}  -- entity_id -> {command_type -> count}
 // Initialization
 // ============================================
 
+local commandExecutorInitialized = false
+
 function InitializeCommandExecutor()
 {
+    -- Prevent duplicate initialization
+    if (commandExecutorInitialized) then
+        Log("Command Executor already initialized, skipping")
+        return true
+    end
+    
     Log("Initializing Command Executor")
     
     -- Reset statistics
@@ -65,6 +82,7 @@ function InitializeCommandExecutor()
     -- Reset pending commands
     pendingCommands = {}
     
+    commandExecutorInitialized = true
     Log("Command Executor initialized")
     return true
 }

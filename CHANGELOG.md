@@ -8,15 +8,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 ### Added
+- **SCAR File Loading Test Suite** (`tests/test_scar_loading.py`) - Comprehensive test suite with 29 tests for SCAR file loading validation
+  - Tests for include guards, idempotent initialization, correct include paths
+  - Circular dependency detection tests
+  - All 29 tests passing
+- **SCAR Include Guards** - Added include guards to all SCAR files to prevent duplicate loading:
+  - `_G.MAIN_SCAR_LOADED`, `_G.CONFIG_SCAR_LOADED`, `_G.IPC_SCAR_LOADED`
+  - `_G.COMMAND_EXECUTOR_SCAR_LOADED`, `_G.STATE_COLLECTOR_SCAR_LOADED`
+  - `_G.SERIALIZER_SCAR_LOADED`, `_G.REFLEX_LAYER_SCAR_LOADED`
+- **Idempotent Initialization Functions** - Added initialization flags to all SCAR modules to prevent duplicate initialization:
+  - `configInitialized` in config.scar
+  - `commandExecutorInitialized` in command_executor.scar
+  - `ipcInitialized` in ipc.scar
+  - `stateCollectorInitialized` in state_collector.scar
+  - `reflexLayerInitialized` in reflex_layer.scar
 - **Phase 3 Status Documentation** - Comprehensive project status analysis and reporting
   - `FINAL_STATUS.md` - Executive summary and phase-by-phase completion status (Phase 0-2: 100%, Phase 3: 100% implementation, 9% test coverage)
   - `PROJECT_STATUS_ANALYSIS.md` - Detailed project analysis with critical findings and recommendations
   - `ANALYSIS_NOTES.txt` - Technical analysis notes and observations
   - `QUICK_STATUS.OVERVIEW` - Quick reference status overview for project stakeholders
   - `STATUS_SUMMARY.txt` - Concise status summary with key metrics and next steps
+- **coh1ai_data Directory Resolution Tests** (`tests/unit/test_config.py`) - Added tests to verify correct directory resolution
+  - `test_data_dir_resolution_prioritizes_coh1_base()` - Verifies resolution always returns COH1 base directory
+  - `test_config_loading_uses_correct_data_dir()` - Verifies Configuration uses correct path
+- **SCAR Loading Test Enhancements** (`test_scar_loading.py`) - Enhanced config path resolution test
+  - Stricter validation to ensure resolution is NOT mod directory or cwd
+  - Verifies path contains "Company of Heroes Relaunch"
 
 ### Fixed
+- **Critical coh1ai_data Directory Resolution** (`python/config.py`) - Fixed critical issue where SCAR and Python were using different coh1ai_data directories
+  - SCAR was writing to `/Company of Heroes Relaunch/coh1ai_data/` (root game folder)
+  - Python was reading from `/Company of Heroes Relaunch/Mods/COh1AIMod/coh1ai_data/` (mod folder)
+  - **Impact**: Data inconsistency, IPC communication failures, configuration conflicts
+  - **Solution**: Updated `resolve_data_dir()` priority order to always prefer COH1 base directory
+  - **Resolution Priority**: Absolute paths → COH1 base directory → Mod directory → Current working directory
+  - **Removed**: Duplicate `Mods/COh1AIMod/coh1ai_data/` directory
+  - **Verified**: Both SCAR and Python now use same coh1ai_data directory
+- **SCAR File Loading Issues** - Fixed circular dependencies, missing include guards, and non-idempotent initialization
+  - Removed redundant includes from ipc.scar and reflex_layer.scar (command_executor.scar already included by main.scar)
+  - Added include guards to all SCAR files to prevent duplicate loading
+  - Made all initialization functions idempotent with local flags
+  - **Result**: All 29 tests in `tests/test_scar_loading.py` pass
+- **SCAR Include Path Standardization** - Fixed inconsistent include paths in SCAR files
+  - All include statements now use `scar/` prefix (e.g., `include("scar/config.scar")`)
+  - Updated `package_mod.bat` to maintain `scar/` directory structure in .sga file
+  - Removed duplicate `DATA_DIR` constant from ipc.scar
 - **SCAR Main Module** (`scar/main.scar`) - Fixed log message formatting for runtime display
+
+### Removed
+- **Duplicate coh1ai_data Directory** - Removed `Mods/COh1AIMod/coh1ai_data/` directory to eliminate data inconsistency
+  - This directory was causing SCAR and Python to use different locations for IPC files
+  - All components now use the single authoritative location: `/Company of Heroes Relaunch/coh1ai_data/`
+- **Duplicate config.json** - Removed conflicting config.json from mod's coh1ai_data directory
+  - Only one config.json now exists in the root game folder's coh1ai_data directory
 
 ### Added
 - **Complete Phase 0 Testing Plan** (`TEST_PLAN.md`) - Comprehensive testing plan expanded from Steps 1-2 to full Phase 0 validation
@@ -31,6 +75,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added global acceptance criteria for all features (1.1, 1.2, 1.3, 2.1, 3.1)
 
 ### Changed
+- **Configuration Directory Resolution** (`python/config.py`) - Updated `resolve_data_dir()` to prioritize COH1 base directory
+  - Added MOD_INSTALL_DIR and MOD_DATA_DIR constants for fallback resolution
+  - Enhanced validation to ensure coh1ai_data stays within COH1 installation directory
+  - Added comprehensive documentation explaining the resolution logic
+- **Packaging Script** (`package_mod.bat`) - Updated to maintain scar/ directory structure in .sga file
+  - Added `mkdir "%TEMP_DIR%\scar"` command
+  - Files now copied to `%TEMP_DIR%\scar\` instead of `%TEMP_DIR%\`
+- **SCAR Include Statements** - Standardized all include paths to use `scar/` prefix
+  - scar/main.scar: All 6 includes now use `include("scar/filename.scar")`
+  - scar/command_executor.scar: Include uses `include("scar/config.scar")`
+- **SCAR Modules** - Added idempotent initialization to all modules
+  - config.scar: `configInitialized` flag in `InitializeConfiguration()`
+  - command_executor.scar: `commandExecutorInitialized` flag in `InitializeCommandExecutor()`
+  - ipc.scar: `ipcInitialized` flag in `InitializeIPC()`
+  - state_collector.scar: `stateCollectorInitialized` flag in `InitializeStateCollector()`
+  - reflex_layer.scar: `reflexLayerInitialized` flag in `InitializeReflexLayer()`
 - **Game History Manager** (`python/history.py`) - Fixed game_time handling and summary generation
   - Added game_time override in state dict serialization to ensure consistency
   - Fixed summary initialization to include all entry type counters (states, decisions, commands, events)

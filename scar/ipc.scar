@@ -7,14 +7,23 @@
 // Reads commands from file to execute in game.
 //
 // Author: Generated via planner skill
-// Version: 0.3.0
+// Version: 0.2.0
 // Date: 2026-10-25
 //
 // Documentation: https://scardoc.coh.fi/
 // ============================================
 
-// Include command executor for command processing
-include("scar/command_executor.scar")
+// ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.IPC_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.IPC_SCAR_LOADED = true
+
+// NOTE: command_executor.scar is included by main.scar, not here
+// This prevents duplicate initialization and circular dependencies
 
 // ============================================
 // Configuration - Matches Python config
@@ -23,7 +32,6 @@ include("scar/command_executor.scar")
 constant IPC_STATE_FILE = "coh1ai_state.json"
 constant IPC_COMMAND_FILE = "coh1ai_commands.json"
 constant IPC_LOCK_FILE = "coh1ai_lock.tmp"
-constant DATA_DIR = "coh1ai_data/"
 
 constant STATE_WRITE_INTERVAL = 1.0  // Seconds between state writes
 constant COMMAND_READ_INTERVAL = 0.1  // Seconds between command reads
@@ -31,6 +39,24 @@ constant COMMAND_READ_INTERVAL = 0.1  // Seconds between command reads
 // ============================================
 // File I/O Utilities
 // ============================================
+
+function DoesFileExist(filename)
+{
+    -- Check if file exists
+    local file = io.open(filename, "r")
+    if (file ~= null) then
+        file:close()
+        return true
+    end
+    return false
+}
+
+function CreateDirectory(path)
+{
+    -- Create directory if it doesn't exist
+    -- SCAR may have limited filesystem access, so this might not work
+    os.execute("mkdir \"" .. path .. "\"")
+}
 
 function EnsureDirectoryExists(path)
 {
@@ -53,7 +79,7 @@ function WriteFile(filename, content)
     local fullPath = GetFullPath(filename)
     EnsureDirectoryExists(DATA_DIR)
     
-    local file = open(fullPath, "w")
+    local file = io.open(fullPath, "w")
     if (file ~= null) {
         file:write(content)
         file:close()
@@ -72,7 +98,7 @@ function ReadFile(filename)
         return null
     }
     
-    local file = open(fullPath, "r")
+    local file = io.open(fullPath, "r")
     if (file ~= null) {
         local content = file:read("*a")
         file:close()
@@ -106,11 +132,22 @@ function AcquireLock(timeout)
 {
     local lockPath = GetFullPath(IPC_LOCK_FILE)
     local startTime = GetTimestamp()
+    local timeoutSec = timeout or 1.0
     
-    while (GetTimestamp() - startTime < (timeout or 1.0)) do
+    while (GetTimestamp() - startTime < timeoutSec) do
         if (!FileExists(IPC_LOCK_FILE)) then
-            -- Try to create lock file
-            if (WriteFile(IPC_LOCK_FILE, "locked")) then
+            -- Try to create lock file exclusively
+            local success, err = pcall(function()
+                local file = io.open(lockPath, "w")
+                if (file ~= null) then
+                    file:write("locked")
+                    file:close()
+                    return true
+                end
+                return false
+            end)
+            
+            if (success and err) then
                 return true
             end
         end
@@ -124,7 +161,8 @@ function AcquireLock(timeout)
 
 function ReleaseLock()
 {
-    DeleteFile(IPC_LOCK_FILE)
+    -- Use pcall to prevent errors on cleanup
+    pcall(function() DeleteFile(IPC_LOCK_FILE) end)
 }
 
 // ============================================
@@ -367,8 +405,16 @@ function UpdateIPC(deltaTime)
 -- Initialization
 -- ============================================
 
+local ipcInitialized = false
+
 function InitializeIPC()
 {
+    -- Prevent duplicate initialization
+    if (ipcInitialized) then
+        Log("IPC system already initialized, skipping")
+        return true
+    end
+    
     Log("Initializing IPC system")
     
     -- Debug: Show IPC status
@@ -401,6 +447,7 @@ function InitializeIPC()
         return false
     end
     
+    ipcInitialized = true
     Log("IPC system initialized successfully")
     return true
 }

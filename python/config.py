@@ -94,27 +94,78 @@ DEFAULT_CONFIG = {
 
 
 COH1_INSTALL_DIR = Path(__file__).resolve().parents[3]
+# Primary location: CoH1 base directory
 COH1AI_DATA_DIR = COH1_INSTALL_DIR / "coh1ai_data"
+# Secondary location: Mod directory (for when running from mod folder)
+MOD_INSTALL_DIR = Path(__file__).resolve().parents[1]
+MOD_DATA_DIR = MOD_INSTALL_DIR / "coh1ai_data"
 
 
 def resolve_data_dir(config_data_dir: Path | str = "coh1ai_data") -> Path:
-    """Resolve the shared SCAR/Python data directory under the CoH1 install."""
+    """
+    Resolve the shared SCAR/Python data directory.
+    
+    SCAR writes to coh1ai_data/ relative to where it's running.
+    When in an .sga file, SCAR runs from CoH1 base directory.
+    When testing from mod folder, SCAR runs from mod directory.
+    
+    This function checks both possible locations for coh1ai_data.
+    
+    Priority order:
+    1. Absolute paths are used directly
+    2. COH1 base directory (primary - where SCAR writes from .sga)
+    3. Mod directory (secondary - for development)
+    4. Current working directory (fallback)
+    """
     data_dir = Path(config_data_dir)
+    
+    # If absolute path, use it directly
     if data_dir.is_absolute():
         resolved_dir = data_dir.resolve()
-        if data_dir.name.casefold() == "coh1ai_data" and resolved_dir != COH1AI_DATA_DIR:
-            raise ValueError(f"coh1ai_data must be located at {COH1AI_DATA_DIR}")
+        # Validate it's within CoH1 install directory for coh1ai_data
+        if data_dir.name.casefold() == "coh1ai_data":
+            try:
+                resolved_dir.relative_to(COH1_INSTALL_DIR)
+            except ValueError as error:
+                raise ValueError(
+                    f"coh1ai_data must be located under {COH1_INSTALL_DIR}"
+                ) from error
         return resolved_dir
 
+    # Priority 1: CoH1 base directory (where SCAR writes from .sga)
+    coh1_candidate = (COH1_INSTALL_DIR / data_dir).resolve()
+    if data_dir.name.casefold() == "coh1ai_data":
+        # Always prefer COH1 base directory for coh1ai_data to match SCAR behavior
+        if coh1_candidate.exists():
+            return coh1_candidate
+    else:
+        # For other directories, check if exists in COH1 base
+        if coh1_candidate.exists():
+            return coh1_candidate
+    
+    # Priority 2: Mod directory (for development when not in .sga)
+    if data_dir.name.casefold() == "coh1ai_data":
+        mod_candidate = (MOD_INSTALL_DIR / data_dir).resolve()
+        if mod_candidate.exists():
+            return mod_candidate
+    
+    # Priority 3: Current working directory (fallback)
+    cwd = Path.cwd()
+    cwd_candidate = (cwd / data_dir).resolve()
+    if cwd_candidate.exists():
+        return cwd_candidate
+    
+    # Final fallback: Use COH1 base directory (may need to create it)
     resolved_dir = (COH1_INSTALL_DIR / data_dir).resolve()
-    if data_dir.name.casefold() == "coh1ai_data" and resolved_dir != COH1AI_DATA_DIR:
-        raise ValueError(f"coh1ai_data must be located at {COH1AI_DATA_DIR}")
+    
+    # Ensure it's within CoH1 install directory
     try:
         resolved_dir.relative_to(COH1_INSTALL_DIR)
     except ValueError as error:
         raise ValueError(
             f"Relative data directories must remain under {COH1_INSTALL_DIR}"
         ) from error
+    
     return resolved_dir
 
 

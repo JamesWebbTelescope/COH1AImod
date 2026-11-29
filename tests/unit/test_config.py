@@ -50,6 +50,28 @@ class TestConfigurationBasics:
         assert data_dir == game_dir / "coh1ai_data"
         assert data_dir == COH1AI_DATA_DIR
         assert Configuration()._get_default_config_path() == data_dir / "config.json"
+    
+    def test_data_dir_resolution_prioritizes_coh1_base(self):
+        """Test that coh1ai_data resolution always prioritizes COH1 base directory."""
+        # This test verifies the fix for the issue where Python was reading from
+        # the mod's coh1ai_data while SCAR was writing to the root game folder's coh1ai_data
+        
+        # Get the expected COH1 base directory
+        coh1_base_dir = Path(__file__).resolve().parents[4]
+        expected_data_dir = coh1_base_dir / "coh1ai_data"
+        
+        # Resolve from mod directory (current working directory)
+        resolved = resolve_data_dir("coh1ai_data")
+        
+        # Should always resolve to COH1 base directory, not mod directory
+        assert resolved == expected_data_dir, \
+            f"Expected {expected_data_dir}, got {resolved}"
+        
+        # Even if mod directory had a coh1ai_data (which it shouldn't after fix),
+        # it should still prioritize COH1 base
+        assert str(resolved).endswith("Company of Heroes Relaunch\\coh1ai_data") or \
+               str(resolved).endswith("Company of Heroes Relaunch/coh1ai_data"), \
+            f"Data directory should be in COH1 base, not mod: {resolved}"
 
     def test_coh1ai_data_cannot_resolve_outside_game_install(self, tmp_path):
         with pytest.raises(ValueError, match="coh1ai_data must be located"):
@@ -274,6 +296,22 @@ class TestGlobalConfiguration:
             config = load_config(str(config_path))
             assert config.get("mod", "version") == "1.0.0"
             assert config.get("game", "faction") == "axis"
+    
+    def test_config_loading_uses_correct_data_dir(self):
+        """Test that Configuration loads from the correct data directory."""
+        # Reset global config
+        reset_config()
+        
+        # Create a new config and get its default config path
+        config = Configuration()
+        default_config_path = config._get_default_config_path()
+        
+        # The config path should be in the COH1 base directory's coh1ai_data
+        coh1_base_dir = Path(__file__).resolve().parents[4]
+        expected_config_path = coh1_base_dir / "coh1ai_data" / "config.json"
+        
+        assert default_config_path == expected_config_path, \
+            f"Config path should be {expected_config_path}, got {default_config_path}"
     
     def test_save_config(self):
         """Test save_config convenience function."""

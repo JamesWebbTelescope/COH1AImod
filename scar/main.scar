@@ -13,6 +13,15 @@
 // ============================================
 
 // ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.MAIN_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.MAIN_SCAR_LOADED = true
+
+// ============================================
 // Mod Information
 // ============================================
 
@@ -37,10 +46,11 @@ constant IPC_UPDATE_INTERVAL = 0.05
 // ============================================
 
 -- Include all required modules
+-- Order matters: dependencies must be loaded first
 include("scar/state_collector.scar")
 include("scar/serializer.scar")
-include("scar/ipc.scar")
 include("scar/command_executor.scar")
+include("scar/ipc.scar")
 include("scar/reflex_layer.scar")
 
 // ============================================

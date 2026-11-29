@@ -5,9 +5,18 @@
 // Central configuration for the mod.
 //
 // Author: Generated via planner skill
-// Version: 0.1.0
+// Version: 0.2.0
 // Date: 2026-10-04
 //
+
+// ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.CONFIG_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.CONFIG_SCAR_LOADED = true
 
 // ============================================
 // Mod Configuration
@@ -15,7 +24,7 @@
 
 // Mod identity
 constant MOD_NAME = "CoH1 Mistral AI Mod"
-constant MOD_VERSION = "0.1.0"
+constant MOD_VERSION = "0.2.0"
 constant MOD_AUTHOR = "Generated via planner skill"
 
 // ============================================
@@ -351,8 +360,16 @@ function GetDefaultConfiguration()
 // Initialization
 // ============================================
 
+local configInitialized = false
+
 function InitializeConfiguration()
 {
+    -- Prevent duplicate initialization
+    if (configInitialized) then
+        Log("Configuration already initialized, skipping")
+        return true
+    end
+    
     Log("Initializing configuration")
     
     -- Debug: Show debug config
@@ -373,6 +390,7 @@ function InitializeConfiguration()
         return false
     }
     
+    configInitialized = true
     Log("Configuration initialized successfully")
     return true
 }

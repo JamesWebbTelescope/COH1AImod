@@ -6,11 +6,20 @@
 // Uses SCAR's built-in JSON encoder/decoder for efficient processing.
 //
 // Author: Generated via planner skill
-// Version: 0.1.0
+// Version: 0.2.0
 // Date: 2026-10-11
 //
 // Documentation: https://scardoc.coh.fi/
 // ============================================
+
+// ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.SERIALIZER_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.SERIALIZER_SCAR_LOADED = true
 
 // ============================================
 // Configuration

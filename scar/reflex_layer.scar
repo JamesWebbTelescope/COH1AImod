@@ -12,21 +12,27 @@
 // - Keep build queues non-empty
 //
 // Author: Generated via developer skill
-// Version: 1.0.0
+// Version: 0.2.0
 // Date: 2026-10-18
 //
 // Documentation: https://scardoc.coh.fi/
 // ============================================
 
 // ============================================
+// Include Guard - Prevent duplicate loading
+// ============================================
+
+if (_G.REFLEX_LAYER_SCAR_LOADED ~= nil) then
+    return  -- Already loaded
+end
+_G.REFLEX_LAYER_SCAR_LOADED = true
+
+// ============================================
 // Configuration - Matches config.scar constants
 // ============================================
 
--- Include configuration
-include("scar/config.scar")
-
--- Include command executor for consistent command execution
-include("scar/command_executor.scar")
+-- NOTE: config.scar and command_executor.scar are included by main.scar
+-- This prevents duplicate initialization and circular dependencies
 
 -- Reflex-specific configuration
 constant REXLEX_UPDATE_INTERVAL = 0.1  // Seconds between reflex checks
@@ -90,8 +96,16 @@ local reflexStats = {
 // Initialization
 // ============================================
 
+local reflexLayerInitialized = false
+
 function InitializeReflexLayer()
 {
+    -- Prevent duplicate initialization
+    if (reflexLayerInitialized) then
+        Log("Reflex Layer already initialized, skipping")
+        return true
+    end
+    
     Log("Initializing Reflex Layer")
     
     -- Reset state tracking
@@ -118,6 +132,7 @@ function InitializeReflexLayer()
     reflexCaptureMicroEnabled = true
     reflexBuildQueueEnabled = true
     
+    reflexLayerInitialized = true
     Log("Reflex Layer initialized successfully")
     
     -- Debug: Show reflex status
