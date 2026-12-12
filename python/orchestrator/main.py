@@ -299,9 +299,15 @@ class OrchestratorService:
             # Get current state from state manager
             state = self.state_manager.get_current_state()
             if state:
-                # Convert to schema if needed
+                # Convert to schema if needed, then run strategist tick
                 success = self.strategist.tick(state)
                 self.logger.debug(f"Strategist tick {'success' if success else 'fallback'}")
+                
+                # Handle fallback when strategist uses reflex mode
+                if not success:
+                    self.logger.warning("Strategist fell back to reflex mode")
+                    # The strategist's fallback callback (_on_fallback_event) will be
+                    # invoked automatically by the strategist.tick() method
             else:
                 self.logger.debug("No state available for strategist tick")
                 

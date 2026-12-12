@@ -896,6 +896,17 @@ def create_hold_command(unit_id: int, **kwargs) -> AICommand:
     )
 
 
+class HoldCommand(AICommand):
+    """Concrete command class for hold orders."""
+    
+    def __init__(self, unit_id: int = 1, **kwargs):
+        super().__init__(
+            command_type="HOLD",
+            parameters={"unit_id": unit_id, **kwargs},
+            priority=CommandPriority.NORMAL
+        )
+
+
 def create_stop_command(unit_id: int, **kwargs) -> AICommand:
     """
     Create a stop command.

@@ -373,11 +373,12 @@ function Log(message, level)
     
     if (ShouldLog(logLevel)) then
         -- Use SCAR's logging system
-        if (logLevel >= DEBUG_LEVEL_ERROR) then
+        -- Route based on message severity: lower number = more severe
+        if (logLevel <= DEBUG_LEVEL_ERROR) then
             ebx:Debug.LogError(MOD_NAME .. ": " .. tostring(message))
-        elseif (logLevel >= DEBUG_LEVEL_WARNING) then
+        elseif (logLevel <= DEBUG_LEVEL_WARNING) then
             ebx:Debug.LogWarning(MOD_NAME .. ": " .. tostring(message))
-        elseif (logLevel >= DEBUG_LEVEL_INFO) then
+        elseif (logLevel <= DEBUG_LEVEL_INFO) then
             ebx:Debug.Log(MOD_NAME .. ": " .. tostring(message))
         else
             ebx:Debug.LogDebug(MOD_NAME .. ": " .. tostring(message))

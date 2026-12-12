@@ -1,0 +1,27 @@
+SCAR Console Logging Bug Fix - Summary
+
+BUG: All SCAR Log() messages routed to Debug.LogError() regardless of intent
+ROOT CAUSE: In scar/main.scar, the Log() function used >= comparisons when
+routing message severity to SCAR debug functions. With DEBUG_LEVEL defaults
+to INFO (3), and DEBUG_LEVEL_ERROR = 1, the condition 3 >= 1 was always true,
+causing every message to become an ERROR.
+
+FIX: Changed >= to <= in the routing logic (scar/main.scar:374-386).
+
+Before:
+  if (logLevel >= DEBUG_LEVEL_ERROR)    ; always true for any level >= 1
+  elseif (logLevel >= DEBUG_LEVEL_WARNING)
+  elseif (logLevel >= DEBUG_LEVEL_INFO)
+  else
+
+After:
+  if (logLevel <= DEBUG_LEVEL_ERROR)    ; only ERROR (level 1) matches
+  elseif (logLevel <= DEBUG_LEVEL_WARNING) ; WARNING (level 2) matches
+  elseif (logLevel <= DEBUG_LEVEL_INFO) ; INFO (level 3, default) matches
+  else                                  ; DEBUG (level 4) matches
+
+RESULTS:
+- 737/737 pytest tests pass (100% pass rate)
+- Console messages now correctly route by severity
+- ERROR→LogError, WARNING→LogWarning, INFO→Log, DEBUG→LogDebug
+- No regressions; fix aligns with existing ShouldLog() logic

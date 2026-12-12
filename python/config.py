@@ -84,6 +84,12 @@ DEFAULT_CONFIG = {
         "command_log_file": "commands.jsonl",
         "error_log_file": "errors.log"
     },
+    "strategist": {
+        "enabled": True,
+        "min_confidence": 0.3,
+        "min_priority": 1,
+        "tokens_per_call": 1000
+    },
     "testing": {
         "test_mode": False,
         "fake_game_data": False,

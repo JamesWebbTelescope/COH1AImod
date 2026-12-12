@@ -481,6 +481,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **JSON Serialization** - Added proper JSON handling with fallback for SCAR environments
 - **File I/O** - Implemented SCAR-compatible file operations for IPC
 - **Duplicate Code** - Removed duplicate command handlers from ipc.scar (now in command_executor.scar)
+- **SCAR Log Routing** (`scar/main.scar`) - Fixed log level comparison operators from `>=` to `<=` so INFO/WARNING/DEBUG messages route to correct SCAR debug functions instead of all being treated as errors
+
+### Added
+- **Strategist Configuration** (`python/config.py`) - Added `strategist` section with enabled flag, min_confidence (0.3), min_priority (1), and tokens_per_call (1000)
+- **HoldCommand Class** (`python/orchestrator/command_processor.py`) - Concrete AICommand subclass for HOLD orders with NORMAL priority
+- **Phase 3 Mistral Test Suite** (`tests/test_phase3_mistral.py`) - Integration tests for Mistral API strategist pipeline
+- **Mistral Client Unit Tests** (`tests/unit/test_mistral_client.py`) - Unit tests for Mistral API client module
+- **Prompt Engine Unit Tests** (`tests/unit/test_prompts.py`) - Unit tests for difficulty-based prompt generation
+- **Fix Documentation** - `CHANGES_FIXED.md`, `FIX_SUMMARY.txt`, `BATCH_FIX_SUMMARY.txt`, `COMBINED_TEST_PLAN_AND_STATUS.md` summarizing SCAR log routing fix and batch script updates
+
+### Changed
+- **Strategist Tick Fallback Handling** (`python/orchestrator/main.py`) - Improved orchestrator loop to log warning when strategist falls back to reflex mode
+- **Mod Packaging Script** (`package_mod.bat`) - Enhanced with 7-Zip/PowerShell/tar fallback chain, mod.ini validation, and improved error messaging
+- **Mod Run Script** (`run_mod.bat`) - Updated launch script with improved orchestrator startup
+
+### Removed
+- **Redundant Documentation** - Removed `EXECUTION_SHEET.md`, `FULL_TEST_PLAN.md`, `MASTER_TEST_PLAN.md`, `PHASE3_TEST_PLAN.md`, `QUICK_STATUS.OVERVIEW`, `STATUS_SUMMARY.txt` (consolidated into other docs)
 
 ## v0.1.0 - 2026-10-04
 

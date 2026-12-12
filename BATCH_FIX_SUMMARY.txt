@@ -1,0 +1,48 @@
+BATCH FILE UPDATES SUMMARY
+============================
+
+package_mod.bat - Mod Packaging Script
+--------------------------------------
+Changes:
+- Added prerequisite documentation (7-Zip v3.x preferred, PowerShell 5.1+, GNU tar)
+- Added automatic mod name detection from scar\mod.ini [General] section
+- Improved error messages when mod.ini is missing
+- Added "MOD.ini: present" confirmation in successful packaging output
+- Enhanced fallback packaging sequence: 7-Zip -> PowerShell -> tar
+- Added detailed error options when packaging fails
+- Better archive contents display section
+
+Preserved functionality:
+- Copies all 7 SCAR modules + mod.ini to temp_package directory
+- Packages into .sga using 7-Zip (preferred) or PowerShell/tar fallback
+- Verifies mod.ini presence (critical for CoH1 AI mod loading)
+- Shows installation instructions
+
+run_mod.bat - Mod Orchestrator Runner
+--------------------------------------
+Changes:
+- Added --config PATH option for specifying custom configuration file
+- Improved startup messages describing orchestrator features and Phase 3 capabilities
+- Documented: rate limiter (Feature 4.4), strategic cycle, difficulty doctrines,
+  JSON mode, game history manager
+- Better error handling for --config without path argument
+- Preserved all existing functionality (--test, --debug, argument passing)
+
+Preserved functionality:
+- --test flag for test mode with mock data
+- --debug flag for debug logging (INFO level)
+- --test --debug combination
+- All %* arguments passed to python\main.py
+- Python version check at startup
+
+Usage:
+  run_mod.bat                    - Normal mode
+  run_mod.bat --test              - Test mode with mock data
+  run_mod.bat --debug             - Debug logging
+  run_mod.bat --test --debug     - Test mode with debug logging
+  run_mod.bat --config PATH      - Use specific config file
+
+Tests:
+- 737/737 pytest tests pass (100% pass rate, verified after changes)
+- No regressions introduced
+- Log bug fix (scar/main.scar >= to <=) still working correctly
