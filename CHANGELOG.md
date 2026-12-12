@@ -499,6 +499,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - **Redundant Documentation** - Removed `EXECUTION_SHEET.md`, `FULL_TEST_PLAN.md`, `MASTER_TEST_PLAN.md`, `PHASE3_TEST_PLAN.md`, `QUICK_STATUS.OVERVIEW`, `STATUS_SUMMARY.txt` (consolidated into other docs)
 
+### Added
+- **Mod Initialization Messages** (`scar/main.scar`) - Added three user-visible log messages in `InitializeMod()`: "COH Mistral mod loaded", "State collection started", and "Game state tracking: resources, squads, capture points, tech tree, population"
+
+### Changed
+- **Decision Log** (`DECISIONS.md`) - Added D-016 documenting the MOD initialization message decision
+- **Project Memory** (`MEMORY.md`) - Updated with entries 5-7 documenting new initialization and state collection messages
+
 ## v0.1.0 - 2026-10-04
 
 ### Added

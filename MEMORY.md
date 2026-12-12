@@ -27,6 +27,20 @@ This project was analyzed via 4-agent coordination (coordination ID: 17970634784
 - Phase 3 now properly implemented and tested
 - All acceptance criteria verified
 
+### 5. Added MOD initialization message
+- Added "COH Mistral mod loaded" message to SCAR mod initialization in `scar/main.scar`
+- This message is logged when the mod successfully initializes, providing clear feedback to users
+
+### 6. Added state collection feedback message
+- Added "State collection started" message in `scar/main.scar` InitializeMod function
+- Provides users with confirmation that the mod's state collection system is active
+- `scar/main.scar` — Added state collection start message
+
+### 7. Added game state tracking message
+- Added "Game state tracking: resources, squads, capture points, tech tree, population" message
+- Provides users with information about what game state elements the mod monitors
+- `scar/main.scar` — Added game state tracking overview
+
 ## Files Modified
 
 - `python/config.py` — Added `strategist` section to DEFAULT_CONFIG
@@ -34,6 +48,7 @@ This project was analyzed via 4-agent coordination (coordination ID: 17970634784
 - `tests/unit/test_mistral_client.py` — New unit tests
 - `tests/unit/test_prompts.py` — New unit tests
 - `tests/test_phase3_mistral.py` — New integration tests
+- `scar/main.scar` — Added MOD initialization message
 
 ## Files Created
 

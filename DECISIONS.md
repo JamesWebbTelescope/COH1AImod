@@ -623,6 +623,52 @@ Implement Phase 3 Strategist Integration with three fixes:
 
 ---
 
+## Decision: Add MOD Initialization Message
+
+**Date**: 2026-12-12
+**Decision ID**: D-016
+**Status**: ✅ IMPLEMENTED
+**Owner**: AI Agent (developer skill)
+**Impact**: Low - Adds user-visible mod loading feedback message
+
+### Context
+The CoH1 × Mistral AI Mod was already logging mod initialization status, but there was no explicit MOD-level message indicating the mod had been successfully loaded. Users running the mod wanted clearer feedback that the mod initialization was complete.
+
+### Decision
+Added a "COH Mistral mod loaded" log message to the mod's InitializeMod function in `scar/main.scar`. This message is displayed when the mod successfully initializes, providing users with immediate confirmation that the mod is active and running.
+
+### Rationale
+- **User Feedback**: Players need clear confirmation that mods are loading correctly
+- **Low Impact**: Simple log message, no architectural changes required
+- **Consistency**: Follows existing mod logging patterns in the codebase
+- **Diagnostic Value**: Helps troubleshoot mod loading issues
+
+### Alternatives Considered
+1. **No message**: Would leave users unsure if mod loaded successfully
+2. **Pop-up dialog**: More intrusive, disrupts gameplay
+3. **Console color coding**: Complex, not necessary for this simple use case
+4. **Log message (CHOSEN)**: Non-intrusive, follows existing patterns, provides clear feedback
+
+### Implementation Details
+- Modified `scar/main.scar`: Added `Log("COH Mistral mod loaded")` to the `InitializeMod()` function
+- The message appears after mod initialization completes, before the "CoH1 Mistral AI Mod is running!" message
+
+### Impact
+- ✅ Users now see "COH Mistral mod loaded" message when mod initializes
+- ✅ No breaking changes to existing functionality
+- ✅ Helps confirm mod is active without being intrusive
+- ✅ Follows existing SCAR logging conventions
+
+### Related Decisions
+- D-001 through D-016 (all prior design and implementation decisions)
+- D-017 (Add Game State Tracking Message)
+
+### Verification
+- Message appears in SCAR console when mod loads successfully
+- Message appears after `InitializeMod()` completes and before game starts
+
+---
+
 ## Decision: Fix SCAR File Loading Issues
 
 **Date**: 2026-11-29
