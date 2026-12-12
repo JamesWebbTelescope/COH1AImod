@@ -521,8 +521,45 @@ A decision should be reconsidered if:
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0.0 | 2026-10-26 | Developer skill | Initial version with decisions for Features 4.3 and 4.4 |
+| 1.1.0 | 2026-12-12 | worker-1 (analysis) | Recorded Phase 3 implementation gap and project re-baseline |
 
 ---
+## Decision: Phase 3 Strategist Re-baseline (D-014)
+
+**Date**: 2026-12-12  
+**Decision ID**: D-014  
+**Status**: CONFIRMED  
+**Owner**: AI Agent (worker-1, analysis)  
+**Impact**: High - Corrects project completion estimate from ~60% to ~45-50%
+
+### Context
+Multiple status documents (README.md, PHASE3_TEST_PLAN.md, FINAL_STATUS.md, MASTER_TEST_PLAN.md, PROJECT_STATUS_ANALYSIS.md) claim Phase 3 Strategist Integration is 100% implemented with `python/mistral_client.py`, `python/prompts.py`, `python/orchestrator/strategist.py`, and `tests/test_phase3_mistral.py` all present and passing (9/9 tests).
+
+### Finding
+Direct filesystem verification confirms these files are ALL MISSING from disk:
+- `python/mistral_client.py` — MISSING
+- `python/prompts.py` — MISSING
+- `python/orchestrator/strategist.py` — MISSING
+- `tests/test_phase3_mistral.py` — MISSING
+- `tests/unit/test_mistral_client.py` — MISSING
+- `tests/unit/test_prompts.py` — MISSING
+
+`python/orchestrator/main.py` `_on_strategic_tick()` is a stub (only logs; test mode adds a build command). `config.py` has a `mistral` section but no `strategist` section. There is no strategist integration whatsoever.
+
+### Decision
+Treat Phase 3 Strategist Integration as NOT STARTED (implementation), not complete. Re-baseline overall project completion to ~45-50% (Phases 0-2 complete, Phase 3 missing, Phases 4-5 not started). The immediate priority is implementing the Phase 3 strategist modules before any Phase 4 evaluation work.
+
+### Risks and Mitigations
+- **Risk**: Documentation and reality are out of sync, misleading stakeholders.
+  - **Mitigation**: This analysis report corrects the record; subsequent status documents must be verified against filesystem before publication.
+- **Risk**: `.env` contains a real Mistral API key (verified present, gitignored).
+  - **Mitigation**: Do not commit .env; rotate the key if it may have been exposed; never log key values.
+- **Risk**: 4 known broken tests in `test_fallback.py` (2 hanging deadlock, 2 failing).
+  - **Mitigation**: Apply documented fix in `tests/unit/fail.txt` before treating test suite as green.
+
+### Related Decisions
+- D-001 through D-013 (history, rate limiter, integration, configuration, testing, documentation)
+- `tests/unit/fail.txt` documents the fallback deadlock fix
 
 ## References
 

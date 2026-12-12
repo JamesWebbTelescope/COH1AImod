@@ -1,0 +1,32 @@
+
+# Current Game State
+
+- **Faction**: allies
+- **Game Phase**: mid
+- **Game Time**: 300.0s
+- **Timestamp**: 1234.5
+
+## Resources
+  - **Manpower**: 500/1000 (income: 10/s)
+  - **Fuel**: 300/800 (income: 5/s)
+  - **Munitions**: 200/600 (income: 3/s)
+
+## Squads (1 active)
+  - **Squad 1** (riflemen): 80% health, posture=defensive, vet=lv2
+
+## Capture Points (1 total)
+  - **CP 1** at 500, 0: Owner: 1, progress=70%
+
+## Tech Tree
+  - Tier 1: ON | Tier 2: OFF | Tier 3: OFF
+
+## Population: 20/100 (0%)
+
+
+# Available Actions
+
+
+The following command types are available:
+
+### Build Commands
+  - `BUILD <bui

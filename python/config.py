@@ -9,7 +9,7 @@ Handles all configuration for the mod, including:
 - Fallback settings
 
 Author: Generated via planner skill
-Version: 0.1.0
+Version: 0.2.0
 Date: 2026-10-04
 """
 

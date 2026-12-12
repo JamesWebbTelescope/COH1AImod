@@ -26,6 +26,7 @@ import json
 import logging
 import signal
 import sys
+from typing import Dict, Any, Optional, List
 import time
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from logger import StateLogger
 from orchestrator.scheduler import StrategicTickScheduler, FastTickScheduler, SchedulerManager
 from orchestrator.state_manager import StateManager
 from orchestrator.command_processor import CommandProcessor
+from orchestrator.strategist import Strategist, StrategicIntent, StrategicPlan
 
 
 class OrchestratorService:
@@ -91,6 +93,16 @@ class OrchestratorService:
             self.safety_filter
         )
         
+        # Initialize strategist (mistral_client None -> Strategist creates its own)
+        self.strategist = Strategist(
+            config=self.config,
+            command_processor=self.command_processor,
+            safety_filter=self.safety_filter,
+            rate_limiter=self.config.get("strategist", "enabled", default=True),
+        )
+        self.strategist.add_strategic_callback(self._on_strategic_event)
+        self.strategist.add_fallback_callback(self._on_fallback_event)
+        
         # Initialize schedulers
         self.scheduler_manager = SchedulerManager()
         self.strategic_scheduler = StrategicTickScheduler(
@@ -109,6 +121,7 @@ class OrchestratorService:
             self.logger.info("Running in TEST mode")
         if debug_mode:
             self.logger.info("Running in DEBUG mode")
+            self.logger.info("Strategist enabled: " + str(self.strategist.get_mode()))
     
     def start(self):
         """Start the orchestrator service."""
@@ -266,18 +279,44 @@ class OrchestratorService:
         if self.test_mode:
             self._send_test_command()
     
+    def _create_mistral_client(self) -> ...:
+        """Create a MistralAPIClient from configuration."""
+        try:
+            from mistral_client import MistralConfig, MistralAPIClient
+            config = MistralConfig.from_env()
+            return MistralAPIClient(config)
+        except Exception as e:
+            logger.warning(f"Failed to create Mistral client from env: {e}")
+            from mistral_client import MistralAPIClient, MistralConfig
+            return MistralAPIClient(MistralConfig(api_key=""))
+    
     def _on_strategic_tick(self):
         """Callback for strategic tick scheduler."""
         self.logger.info("Strategic tick - Time to make macro decisions")
-        # In Phase 1, we just log this event
-        # In Phase 2+, this will trigger strategist decisions
         
-        # For now, in test mode, generate a sample strategic command
-        if self.test_mode:
-            from orchestrator.command_processor import create_build_command
-            cmd = create_build_command(1, "barracks", [200, 200, 0])
-            self.command_processor.add_command(cmd)
-            self.logger.debug("Added test strategic build command")
+        try:
+            # Run the strategist tick with current game state
+            # Get current state from state manager
+            state = self.state_manager.get_current_state()
+            if state:
+                # Convert to schema if needed
+                success = self.strategist.tick(state)
+                self.logger.debug(f"Strategist tick {'success' if success else 'fallback'}")
+            else:
+                self.logger.debug("No state available for strategist tick")
+                
+        except Exception as e:
+            self.logger.error(f"Strategic tick error: {e}", exc_info=True)
+    
+    def _on_strategic_event(self, data: Dict[str, Any]) -> None:
+        """Callback called after each strategic tick."""
+        self.logger.debug(f"Strategic event: {data.get('success', False)}")
+        # Could log, update UI, etc.
+        
+    def _on_fallback_event(self, reason: str) -> None:
+        """Callback called when falling back to reflex mode."""
+        self.logger.warning(f"Strategist fallback: {reason}")
+        # Could log, adjust behavior, etc.
         
     def _on_fast_tick(self):
         """Callback for fast tick scheduler."""
@@ -288,6 +327,27 @@ class OrchestratorService:
         # For now, in test mode, process commands more frequently
         if self.test_mode:
             self.command_processor.process_queue()
+    
+    def _create_mistral_client(self):
+        """Create a MistralAPIClient from configuration."""
+        try:
+            from mistral_client import MistralConfig, MistralAPIClient
+            config = MistralConfig.from_env()
+            return MistralAPIClient(config)
+        except Exception as e:
+            logger.warning(f"Failed to create Mistral client from env: {e}")
+            from mistral_client import MistralAPIClient, MistralConfig
+            return MistralAPIClient(MistralConfig(api_key=""))
+    
+    def _on_strategic_event(self, data: Dict[str, Any]) -> None:
+        """Callback called after each strategic tick."""
+        self.logger.debug(f"Strategic event: success={data.get('success', False)}")
+        # Could log, update UI, track metrics, etc.
+        
+    def _on_fallback_event(self, reason: str) -> None:
+        """Callback called when falling back to reflex mode."""
+        self.logger.warning(f"Strategist fallback activated: {reason}")
+        # Could log, adjust behavior, update stats, etc.
     
     def _generate_mock_data(self):
         """Generate mock game data for testing."""

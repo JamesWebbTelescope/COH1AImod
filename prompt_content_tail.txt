@@ -1,0 +1,4 @@
+*: Use terrain cover to reduce incoming damage
+
+*The AI should make decisions that are consistent with its difficulty doctrine
+and current game phase. Balance aggression with economic sustainability.*

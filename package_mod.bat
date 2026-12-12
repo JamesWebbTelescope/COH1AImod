@@ -41,6 +41,9 @@ copy scar\state_collector.scar "%TEMP_DIR%\state_collector.scar" >nul
 copy scar\command_executor.scar "%TEMP_DIR%\command_executor.scar" >nul
 copy scar\reflex_layer.scar "%TEMP_DIR%\reflex_layer.scar" >nul
 
+REM Phase 3: Strategist integration files (Python modules - not included in .sga)
+REM Rate limiter and strategist integration handled by Python orchestrator
+
 REM Copy mod.ini file (CRITICAL - must be included)
 copy scar\mod.ini "%TEMP_DIR%\mod.ini" >nul
 

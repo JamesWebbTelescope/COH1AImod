@@ -1,0 +1,2 @@
+Prompt pair created
+System: 2841 chars, User: 3325 chars

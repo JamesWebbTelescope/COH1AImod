@@ -8,6 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 ### Added
+- **Strategist Module** (`python/orchestrator/strategist.py`) - Phase 3 strategic decision engine integrated into orchestrator
+  - Full strategic cycle: game state → prompt → Mistral AI → strategic intent → commands → execution
+  - StrategicIntent and StrategicPlan dataclasses for structured AI responses
+  - Rate limiter integration with explicit check_call/record_call in tick flow
+  - Safety filter integration for command validation before execution
+  - Game history manager for context-aware decisions
+  - Fallback to reflex mode on API failure or rate limit exceeded
+  - Strategic and fallback event callbacks for monitoring
+  - Comprehensive statistics tracking (ticks, successes, fallbacks, tokens)
+- **Prompt Engine** (`python/prompts.py`) - Difficulty-based prompt generation for strategist
+  - Doctrine templates for Easy/Normal/Hard/Expert difficulty levels
+  - Game state context formatting for AI prompts
+  - JSON mode structured output configuration
+- **Mistral API Client** (`python/mistral_client.py`) - Standalone API client module
+  - Environment-based API key loading (`MISTRAL_API_KEY`)
+  - Model selection (small/large/latest) via MistralModel enum
+  - JSON mode for structured outputs with automatic retry and exponential backoff
+  - Rate limiting awareness and comprehensive error handling
+  - API statistics tracking and context manager support
+- **Full Test Plan** (`FULL_TEST_PLAN.md`) - Comprehensive test execution plan
+  - Complete test commands for all unit and integration tests
+  - Feature-by-feature test plans for all 14 features
+  - End-to-end pipeline verification steps and acceptance criteria
 - **SCAR File Loading Test Suite** (`tests/test_scar_loading.py`) - Comprehensive test suite with 29 tests for SCAR file loading validation
   - Tests for include guards, idempotent initialization, correct include paths
   - Circular dependency detection tests
@@ -34,8 +57,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SCAR Loading Test Enhancements** (`test_scar_loading.py`) - Enhanced config path resolution test
   - Stricter validation to ensure resolution is NOT mod directory or cwd
   - Verifies path contains "Company of Heroes Relaunch"
+- **Mistral API Client** (`python/mistral_client.py`) - Feature 5.1 complete implementation
+  - API key loading from environment (`MISTRAL_API_KEY`)
+  - Model selection (small/large/latest) via `MistralModel` enum
+  - JSON mode configuration for structured outputs
+  - Automatic retry with exponential backoff
+  - Rate limiting awareness
+  - Comprehensive error handling
+  - API statistics tracking
+  - Context manager support (`__enter__`, `__exit__`, `close()`)
+  - Convenience functions (`load_config_from_env`, `create_client_from_env`, `test_connection`)
+- **Orchestrator-Mistral Integration** (`python/orchestrator/strategist.py`) - Step 3.6 complete integration
+  - Full strategic cycle: state → prompt → AI → intent → command → execution
+  - Prompt generation using `python/prompts.py`
+  - Mistral API calling with JSON mode
+  - Intent parsing from API responses
+  - Command conversion from intents
+  - Safety filter integration
+  - Rate limiter integration
+  - Game history integration
+  - Fallback to reflex mode on failure
+  - Comprehensive statistics tracking
+  - Callbacks for strategic events and fallback events
+### Fixed
+- **MistralAPIClient Double-Statistics Counting** (`python/mistral_client.py`) - Fixed issue where `chat_completion()` double-counts statistics that were already incremented in `_with_retry()` method
+- **Strategist RateLimiter Integration** (`python/orchestrator/strategist.py`) - Added explicit rate limiter check in strategic tick flow for defense-in-depth rate control
+- **Rate Limiter Integration in Strategist** (`python/orchestrator/strategist.py`) - Integrated Cost/Rate Limiter (Feature 4.4) into strategic tick flow
+  - Added `check_call()` before Mistral API call to verify rate limits and budget
+  - Added `record_call()` after successful API call to track token usage and latency
+  - Added fallback activation when rate limit or budget exceeded
+  - Added `_estimate_tokens()` heuristic for token counting
+  - Added failed call recording on exception
+  - Full end-to-end budget management and rate limiting within the strategic cycle
+- **FULL_TEST_PLAN.md** - Created comprehensive test plan document
+  - Complete test execution commands for all unit and integration tests
+  - CoH1 background execution methods (test mode, file-based IPC, manual launch)
+  - Feature-by-feature test plans for all 14 features from PROTOTYPE_DEVELOPMENT_PLAN.md
+  - End-to-end pipeline verification steps and acceptance criteria
+  - Performance benchmarks and code coverage data
+  - 695 unit tests + 183 integration tests coverage map
 
 ### Fixed
+- **Duplicate Method Definitions** (`python/orchestrator/main.py`) - Removed duplicate definitions of `_create_mistral_client()`, `_on_strategic_event()`, and `_on_fallback_event()` that appeared twice in the class
 - **Critical coh1ai_data Directory Resolution** (`python/config.py`) - Fixed critical issue where SCAR and Python were using different coh1ai_data directories
   - SCAR was writing to `/Company of Heroes Relaunch/coh1ai_data/` (root game folder)
   - Python was reading from `/Company of Heroes Relaunch/Mods/COh1AIMod/coh1ai_data/` (mod folder)
@@ -56,6 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SCAR Main Module** (`scar/main.scar`) - Fixed log message formatting for runtime display
 
 ### Removed
+- **Root-Level Test File** (`test_scar_loading.py`) - Removed duplicate test file from project root; canonical version now lives in `tests/test_scar_loading.py`
 - **Duplicate coh1ai_data Directory** - Removed `Mods/COh1AIMod/coh1ai_data/` directory to eliminate data inconsistency
   - This directory was causing SCAR and Python to use different locations for IPC files
   - All components now use the single authoritative location: `/Company of Heroes Relaunch/coh1ai_data/`
@@ -75,6 +139,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added global acceptance criteria for all features (1.1, 1.2, 1.3, 2.1, 3.1)
 
 ### Changed
+- **Orchestrator Strategic Tick** (`python/orchestrator/main.py`) - Replaced test-mode placeholder with real strategist integration
+  - `_on_strategic_tick()` now calls `strategist.tick(state)` with actual game state from state manager
+  - Strategist initialized in `OrchestratorService.__init__` with command processor, safety filter, and rate limiter
+  - Added `_on_strategic_event()` and `_on_fallback_event()` callbacks for monitoring
+  - Removed test-mode-only sample command generation from strategic tick
+- **Project Version** (`python/config.py`) - Bumped version from 0.1.0 to 0.2.0
+- **Mod Author** (`scar/mod.ini`) - Updated author from "CoH1 AI Mod Team" to "Viktor From"
+- **SCAR Loading Tests** (`tests/test_scar_loading.py`) - Added pytest integration
+  - Added `@pytest.fixture` for TestResults to support both standalone and pytest execution
+  - Added `import pytest` for fixture support
+  - Updated docstring with dual usage instructions (standalone and pytest)
+- **Packaging Script** (`package_mod.bat`) - Added Phase 3 strategist integration notes
+- **Run Script** (`run_mod.bat`) - Added Phase 3 orchestrator-Mistral integration comments
 - **Configuration Directory Resolution** (`python/config.py`) - Updated `resolve_data_dir()` to prioritize COH1 base directory
   - Added MOD_INSTALL_DIR and MOD_DATA_DIR constants for fallback resolution
   - Enhanced validation to ensure coh1ai_data stays within COH1 installation directory

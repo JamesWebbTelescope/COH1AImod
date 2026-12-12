@@ -47,6 +47,13 @@ echo.
 REM Run the orchestrator with all passed arguments
 %PYTHON% python\main.py %*
 
+REM Phase 3: Orchestrator-Mistral integration active
+REM - Rate limiter (Feature 4.4) integrated into strategic tick
+REM - Full strategic cycle: state → prompt → AI → intent → command → execution
+REM - Difficulty doctrines (Easy/Normal/Hard/Expert) via prompt engine
+REM - JSON mode for structured AI intents
+REM - Game history manager for context-aware decisions
+
 echo.
 echo Orchestrator stopped
 echo.
